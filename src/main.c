@@ -35,10 +35,26 @@ void error_callback(int error, const char* description)
 
 void fb_size_callback(GLFWwindow* window, int width, int height)
 {
-    // update aspect ratio when window resize
     (void)window;
     glViewport(0, 0, width, height);
-    fprintf(stdout, "INFO::WINDOW_RESIZE::%d::%d\n", width, height);
+    // fprintf(stdout, "INFO::WINDOW_RESIZE::%d::%d\n", width, height);
+}
+
+void gl_debug_message_callback(GLenum source,
+                     GLenum type,
+                     GLuint id,
+                     GLenum severity,
+                     GLsizei length,
+                     const GLchar* message,
+                     const void* userParam)
+{
+    (void) source;
+    (void) id;
+    (void) length;
+    (void) userParam;
+    fprintf(stderr, "ERROR::GL_CALLBACK\n\t%s(0x%x)::SEVERITY(0x%x)::MESSAGE(%s)\n",
+            (type == GL_DEBUG_TYPE_ERROR ? "** GL_ERROR **" : "GL_INFO"),
+            type, severity, message);
 }
 
 
@@ -76,6 +92,11 @@ int main()
     printf("INFO::GL_RENDERER::%s\n", glGetString(GL_RENDERER));
     printf("INFO::GL_VERSION::%s\n", glGetString(GL_VERSION));
     printf("INFO::GLFW_VERSION::%d.%d\n", GLFW_VERSION_MAJOR, GLFW_VERSION_MINOR);
+
+    if (glDebugMessageCallback != NULL) {
+        glEnable(GL_DEBUG_OUTPUT);
+        glDebugMessageCallback(gl_debug_message_callback, 0);
+    }
 
 #if 1 // custom cursor
     unsigned char pixels[16 * 16 * 4];
