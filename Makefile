@@ -6,7 +6,7 @@ LDLIBS  += -l:libglfw3.a
 LDLIBS  += -lm
 
 SRCS += ./src/main.c
-SRCS += ./libs/_glad/glad.c
+SRCS += ./libs/_glad/gl.c
 
 OBJDIR = build
 OBJS = $(patsubst %.c, $(OBJDIR)/%.o, $(SRCS))
