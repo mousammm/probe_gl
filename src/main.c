@@ -1,5 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+#include <stdbool.h>
 
 #include <_glad/gl.h>
 #define GLFW_INCLUDE_NONE
@@ -8,10 +10,22 @@
 #define WIN_WIDTH  800
 #define WIN_HEIGHT 800
 
+bool cursor_hidden = false;
 void key_callback(GLFWwindow* window, int key, int scancode, int action, int mods)
 {
-    if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS)
+    if (key == GLFW_KEY_Q && action == GLFW_PRESS) {
         glfwSetWindowShouldClose(window, GLFW_TRUE);
+        fprintf(stdout, "INFO::QUIT\n");
+    }
+    if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS) {
+        if (cursor_hidden) {
+            glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+            cursor_hidden = false;
+        } else {
+            glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_HIDDEN);
+            cursor_hidden = true;
+        }
+    }
 }
 
 void error_callback(int error, const char* description)
@@ -24,6 +38,7 @@ void fb_size_callback(GLFWwindow* window, int width, int height)
     // update aspect ratio when window resize
     (void)window;
     glViewport(0, 0, width, height);
+    fprintf(stdout, "INFO::WINDOW_RESIZE::%d::%d\n", width, height);
 }
 
 
@@ -60,6 +75,22 @@ int main()
 
     printf("INFO::GL_RENDERER::%s\n", glGetString(GL_RENDERER));
     printf("INFO::GL_VERSION::%s\n", glGetString(GL_VERSION));
+    printf("INFO::GLFW_VERSION::%d.%d\n", GLFW_VERSION_MAJOR, GLFW_VERSION_MINOR);
+
+#if 1 // custom cursor
+    unsigned char pixels[16 * 16 * 4];
+    memset(pixels, 0xff, sizeof(pixels));
+     
+    GLFWimage image;
+    image.width = 16;
+    image.height = 16;
+    image.pixels = pixels;
+ 
+    GLFWcursor* custom_cursor = glfwCreateCursor(&image, 0, 0);
+#else // system cursor
+    GLFWcursor* custom_cursor = glfwCreateStandardCursor(GLFW_CROSSHAIR_CURSOR);
+#endif
+    glfwSetCursor(window, custom_cursor);
 
     while (!glfwWindowShouldClose(window)) {
         glClearColor(1.0f, 0.0f, 0.0f, 1.0f);
@@ -70,6 +101,7 @@ int main()
     }
 
     // cleanup
+    glfwDestroyCursor(custom_cursor);
     glfwDestroyWindow(window);
     glfwTerminate();
 
