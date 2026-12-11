@@ -8,6 +8,8 @@
 #define GLFW_INCLUDE_NONE
 #include <_glfw/glfw3.h>
 
+#include "s_shader.h"
+
 #define WIN_WIDTH  800
 #define WIN_HEIGHT 800
 
@@ -108,12 +110,14 @@ int main()
     // DEBUG::INFO
     printf("INFO::GL_RENDERER::%s\n", glGetString(GL_RENDERER));
     printf("INFO::GL_VERSION::%s\n", glGetString(GL_VERSION));
-    printf("INFO::GLFW_VERSION::%d.%d\n", GLFW_VERSION_MAJOR, GLFW_VERSION_MINOR);
+    printf("INFO::GLFW_VERSION::%d.%d\n\n", GLFW_VERSION_MAJOR, GLFW_VERSION_MINOR);
 
+#if 0 // off opengl debug message
     if (glDebugMessageCallback != NULL) {
         glEnable(GL_DEBUG_OUTPUT);
         glDebugMessageCallback(gl_debug_message_callback, 0);
     }
+#endif
 
 #if 1 // custom cursor
     unsigned char pixels[16 * 16 * 4];
@@ -130,24 +134,8 @@ int main()
 #endif
     glfwSetCursor(window, custom_cursor);
 
-    // shader
-    GLuint vertex_shader = glCreateShader(GL_VERTEX_SHADER);
-    glShaderSource(vertex_shader, 1, &vertex_shader_src, NULL);
-    glCompileShader(vertex_shader);
-    // TODO: check compile error
-
-    GLuint fragment_shader = glCreateShader(GL_FRAGMENT_SHADER);
-    glShaderSource(fragment_shader, 1, &fragment_shader_src, NULL);
-    glCompileShader(fragment_shader);
-    // TODO: check compile error
-
-    GLuint shader_program = glCreateProgram();
-    glAttachShader(shader_program, vertex_shader);
-    glAttachShader(shader_program, fragment_shader);
-    glLinkProgram(shader_program);
-
-    glDeleteShader(vertex_shader);
-    glDeleteShader(fragment_shader);
+    // load default shader
+    GLuint shader_program = s_load_shader(vertex_shader_src, fragment_shader_src);
 
     // send vertices data from cpu to gpu
 	GLfloat triangle_vertices[] =
