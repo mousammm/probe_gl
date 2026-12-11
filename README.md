@@ -12,6 +12,9 @@ In the mean time i need to find a name for this project.
 
 - glfw3: cross platform windowing and inputs
 - glad2: opengl 4.6
+- stb:
+    * stb_image.h: load image/textures
+- linmath: vectors and matrices stuff
 
 **Resources**
 
