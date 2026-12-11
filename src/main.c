@@ -7,24 +7,12 @@
 #include <_glad/gl.h>
 #define GLFW_INCLUDE_NONE
 #include <_glfw/glfw3.h>
+#include <_linmath/linmath.h>
 
 #include "s_shader.h"
 
 #define WIN_WIDTH  800
 #define WIN_HEIGHT 800
-
-const char *vertex_shader_src = "#version 330 core\n"
-"layout (location = 0) in vec3 aPos;\n"
-"void main()\n"
-"{\n"
-"   gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);\n"
-"}\0";
-const char* fragment_shader_src = "#version 330 core\n"
-"out vec4 FragColor;\n"
-"void main()\n"
-"{\n"
-"   FragColor = vec4(0.8f, 0.3f, 0.02f, 1.0f);\n"
-"}\n\0";
 
 bool cursor_hidden = false;
 void key_callback(GLFWwindow* window, int key, int scancode, int action, int mods)
@@ -110,7 +98,7 @@ int main()
     // DEBUG::INFO
     printf("INFO::GL_RENDERER::%s\n", glGetString(GL_RENDERER));
     printf("INFO::GL_VERSION::%s\n", glGetString(GL_VERSION));
-    printf("INFO::GLFW_VERSION::%d.%d\n\n", GLFW_VERSION_MAJOR, GLFW_VERSION_MINOR);
+    printf("INFO::GLFW_VERSION::%d.%d\n", GLFW_VERSION_MAJOR, GLFW_VERSION_MINOR);
 
 #if 0 // off opengl debug message
     if (glDebugMessageCallback != NULL) {
@@ -134,8 +122,7 @@ int main()
 #endif
     glfwSetCursor(window, custom_cursor);
 
-    // load default shader
-    GLuint shader_program = s_load_shader(vertex_shader_src, fragment_shader_src);
+    GLuint shader_program = s_load_shader_file("./resorces/shaders/vertex.glsl", "./resorces/shaders/fragment.glsl");
 
     // send vertices data from cpu to gpu
 	GLfloat triangle_vertices[] =
